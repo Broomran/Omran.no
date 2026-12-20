@@ -1,10 +1,6 @@
-import { createClient } from '@supabase/supabase-js';
-
 export default async function handler(req, res) {
-  const supabase = createClient(
-    process.env.SUPABASE_URL,
-    process.env.SUPABASE_KEY
-  );
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_KEY;
 
   const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'Unknown';
   const ua = req.headers['user-agent'] || 'Unknown';
@@ -21,7 +17,29 @@ export default async function handler(req, res) {
     country = j.country_name || 'Unknown';
   } catch(e) {}
 
-  await supabase.from('visits').insert([{ ip, country, device, model, date: new Date().toISOString() }]);
+  try {
+    const response = await fetch(`${url}/rest/v1/visits`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': key,
+        'Authorization': `Bearer ${key}`,
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify({
+        ip: ip,
+        country: country,
+        device: device,
+        model: model,
+        date: new Date().toISOString()
+      })
+    });
+    console.log('Supabase status:', response.status);
+    const text = await response.text();
+    console.log('Supabase response:', text);
+  } catch (err) {
+    console.log('ERROR:', err.message);
+  }
 
   res.setHeader('Content-Type', 'image/gif');
   res.setHeader('Cache-Control', 'no-store');
