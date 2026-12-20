@@ -41,7 +41,14 @@ export default async function handler(req, res) {
     console.log('ERROR:', err.message);
   }
 
-  res.setHeader('Content-Type', 'image/gif');
-  res.setHeader('Cache-Control', 'no-store');
-  res.send(Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64'));
+  try {
+    const imgRes = await fetch('https://raw.githubusercontent.com/Broomran/Omran.no/main/love.jpg');
+    const imgBuf = await imgRes.arrayBuffer();
+    res.setHeader('Content-Type', 'image/jpeg');
+    res.setHeader('Cache-Control', 'no-store');
+    res.send(Buffer.from(imgBuf));
+  } catch (e) {
+    res.setHeader('Content-Type', 'image/gif');
+    res.send(Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64'));
+  }
 }
